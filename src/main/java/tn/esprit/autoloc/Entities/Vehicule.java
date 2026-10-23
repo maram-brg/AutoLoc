@@ -1,8 +1,10 @@
 package tn.esprit.autoloc.Entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.Set;
 
 @Entity
 @Table(name = "vehicule")
@@ -34,6 +36,20 @@ public class Vehicule {
 
     @Column(nullable = false, length = 20)
     StatutVehicule statut;
+
+    @ManyToOne
+    private Agence agence;
+
+    @OneToMany(mappedBy = "vehicule")
+    @JsonIgnore
+    private Set<Maintenance> maintenances;
+
+    @ManyToMany
+    private Set<Equipement> equipements;
+
+    @OneToMany(mappedBy = "vehicule")
+    @JsonIgnore
+    private Set<Reservation> reservations;
 }
 
 
