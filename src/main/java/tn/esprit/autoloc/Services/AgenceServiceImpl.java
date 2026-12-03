@@ -2,6 +2,7 @@ package tn.esprit.autoloc.Services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.DTO.AgenceDto;
 import tn.esprit.autoloc.Entities.Agence;
 import tn.esprit.autoloc.Repositories.IAgenceRepo;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -13,10 +14,11 @@ import java.util.List;
 public class AgenceServiceImpl implements IAgence {
 
     private final IAgenceRepo agenceRepo;
+    private final IAgenceMapper agenceMapper;
 
     @Override
     public Agence addAgence(Agence agence) {
-        if (agence.getId() != 0) {
+        if (agence.getId() != null) {
             throw new IllegalArgumentException("L'identifiant doit être absent à la création");
         }
         validate(agence);
@@ -24,7 +26,7 @@ public class AgenceServiceImpl implements IAgence {
     }
 
     @Override
-    public void deleteAgence(long id) {
+    public void deleteAgence(Long id) {
         if (!agenceRepo.existsById(id)) {
             throw new ResourceNotFoundException("Agence introuvable : " + id);
         }
@@ -37,7 +39,7 @@ public class AgenceServiceImpl implements IAgence {
     }
 
     @Override
-    public Agence retrieveById(long id) {
+    public Agence retrieveById(Long id) {
         return agenceRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable : " + id));
     }
@@ -62,5 +64,19 @@ public class AgenceServiceImpl implements IAgence {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    @Override
+    public AgenceDto retrieveAgenceDtoById(Long id) {
+        Agence agence = retrieveById(id);
+        return agenceMapper.convertToDto(agence);
+    }
+
+    @Override
+    public AgenceDto addAgenceDto(AgenceDto agenceDto) {
+        Agence agence = agenceMapper.convertToEntity(agenceDto);
+        validate(agence);
+        Agence saved = agenceRepo.save(agence);
+        return agenceMapper.convertToDto(saved);
     }
 }

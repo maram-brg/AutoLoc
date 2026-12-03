@@ -2,6 +2,7 @@ package tn.esprit.autoloc.Services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.DTO.ClientDto;
 import tn.esprit.autoloc.Entities.Client;
 import tn.esprit.autoloc.Repositories.IClientRepo;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -13,10 +14,11 @@ import java.util.List;
 public class ClientServiceImpl implements IClient {
 
     private final IClientRepo clientRepo;
+    private final IClientMapper clientMapper;
 
     @Override
     public Client addClient(Client client) {
-        if (client.getIdClient() != 0) {
+        if (client.getIdClient() != null) {
             throw new IllegalArgumentException("L'identifiant doit être absent à la création");
         }
         validate(client);
@@ -47,7 +49,7 @@ public class ClientServiceImpl implements IClient {
     }
 
     @Override
-    public void deleteClient(long id) {
+    public void deleteClient(Long id) {
         if (!clientRepo.existsById(id)) {
             throw new ResourceNotFoundException("Client introuvable : " + id);
         }
@@ -60,8 +62,21 @@ public class ClientServiceImpl implements IClient {
     }
 
     @Override
-    public Client retrieveById(long id) {
+    public Client retrieveById(Long id) {
         return clientRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Client introuvable : " + id));
+    }
+
+    @Override
+    public ClientDto retrieveClientDtoById(Long id) {
+        Client client =clientRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client introuvable : " + id));
+        return clientMapper.convertToDto(client);
+    }
+
+    @Override
+    public ClientDto addClientDto(ClientDto clientDto) {
+        Client client = clientMapper.convertToEntity(clientDto);
+        Client saved = clientRepo.save(client);
+        return clientMapper.convertToDto(saved);
     }
 }

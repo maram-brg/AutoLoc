@@ -5,9 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.DTO.AgenceDto;
 import tn.esprit.autoloc.Entities.Agence;
 import tn.esprit.autoloc.Services.IAgence;
 
@@ -34,7 +36,7 @@ public class AgenceController {
             @ApiResponse(responseCode = "200", description = "Agence trouvée"),
             @ApiResponse(responseCode = "404", description = "Agence introuvable")
     })
-    public Agence findById(@Parameter(description = "Identifiant") @PathVariable long id) {
+    public Agence findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return agenceService.retrieveById(id);
     }
 
@@ -58,7 +60,7 @@ public class AgenceController {
     })
     public Agence update(@Parameter(description = "Identifiant") @PathVariable long id,
                          @RequestBody Agence agence) {
-        agence.setId((int) id);
+        agence.setId(id);
         return agenceService.updateAgence(agence);
     }
 
@@ -71,5 +73,16 @@ public class AgenceController {
     })
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable long id) {
         agenceService.deleteAgence(id);
+    }
+
+    @PostMapping("/addAgenceDto")
+    @Operation(summary = "Créer une agence à partir d'un DTO")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Agence créée"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    @ResponseStatus(HttpStatus.CREATED)
+    public AgenceDto addFromDto(@Valid @RequestBody AgenceDto agenceDto) {
+        return agenceService.addAgenceDto(agenceDto);
     }
 }

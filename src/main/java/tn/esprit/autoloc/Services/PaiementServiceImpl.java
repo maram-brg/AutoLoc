@@ -2,6 +2,7 @@ package tn.esprit.autoloc.Services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.DTO.PaiementDto;
 import tn.esprit.autoloc.Entities.Paiement;
 import tn.esprit.autoloc.Repositories.IPaiementRepo;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -13,6 +14,7 @@ import java.util.List;
 public class PaiementServiceImpl implements IPaiement {
 
     private final IPaiementRepo paiementRepo;
+    private final IPaiementMapper paiementMapper;
 
     @Override
     public Paiement addPaiement(Paiement paiement) {
@@ -33,7 +35,7 @@ public class PaiementServiceImpl implements IPaiement {
     }
 
     @Override
-    public void deletePaiement(long id) {
+    public void deletePaiement(Long id) {
         if (!paiementRepo.existsById(id)) {
             throw new ResourceNotFoundException("Paiement introuvable : " + id);
         }
@@ -41,7 +43,7 @@ public class PaiementServiceImpl implements IPaiement {
     }
 
     @Override
-    public Paiement retrievePaiement(long id) {
+    public Paiement retrievePaiement(Long id) {
         return paiementRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Paiement introuvable : " + id));
     }
@@ -49,5 +51,18 @@ public class PaiementServiceImpl implements IPaiement {
     @Override
     public List<Paiement> retrieveAllPaiements() {
         return paiementRepo.findAll();
+    }
+
+    @Override
+    public PaiementDto retrievePaiementDtoById(Long id) {
+        Paiement paiement = retrievePaiement(id);
+        return paiementMapper.convertToDto(paiement);
+    }
+
+    @Override
+    public PaiementDto addPaiementDto(PaiementDto paiementDto) {
+        Paiement paiement = paiementMapper.convertToEntity(paiementDto);
+        Paiement saved = paiementRepo.save(paiement);
+        return paiementMapper.convertToDto(saved);
     }
 }

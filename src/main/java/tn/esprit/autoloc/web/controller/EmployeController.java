@@ -5,9 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.DTO.EmployeDto;
 import tn.esprit.autoloc.Entities.Employe;
 import tn.esprit.autoloc.Services.IEmploye;
 
@@ -71,5 +73,16 @@ public class EmployeController {
     })
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable long id) {
         employeService.deleteEmploye(id);
+    }
+
+    @PostMapping("/addEmployeDto")
+    @Operation(summary = "Créer un employé à partir d'un DTO")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Employé créé"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    @ResponseStatus(HttpStatus.CREATED)
+    public EmployeDto addFromDto(@Valid @RequestBody EmployeDto employeDto) {
+        return employeService.addEmployeDto(employeDto);
     }
 }

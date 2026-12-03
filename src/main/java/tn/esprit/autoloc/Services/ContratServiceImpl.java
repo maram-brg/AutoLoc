@@ -2,6 +2,7 @@ package tn.esprit.autoloc.Services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.DTO.ContratDto;
 import tn.esprit.autoloc.Entities.Contrat;
 import tn.esprit.autoloc.Entities.Paiement;
 import tn.esprit.autoloc.Repositories.IContratRepo;
@@ -14,6 +15,7 @@ import java.util.List;
 public class ContratServiceImpl implements IContrat {
 
     private final IContratRepo contratRepo;
+    private final IContratMapper contratMapper;
 
     @Override
     public Contrat addContrat(Contrat contrat) {
@@ -46,7 +48,7 @@ public class ContratServiceImpl implements IContrat {
     }
 
     @Override
-    public void deleteContrat(long id) {
+    public void deleteContrat(Long id) {
         if (!contratRepo.existsById(id)) {
             throw new ResourceNotFoundException("Contrat introuvable : " + id);
         }
@@ -59,7 +61,7 @@ public class ContratServiceImpl implements IContrat {
     }
 
     @Override
-    public Contrat retrieveById(long id) {
+    public Contrat retrieveById(Long id) {
         return contratRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat introuvable : " + id));
     }
@@ -72,5 +74,19 @@ public class ContratServiceImpl implements IContrat {
     @Override
     public List<Contrat> retrieveAllContrats() {
         return contratRepo.findAll();
+    }
+
+    @Override
+    public ContratDto retrieveContratDtoById(Long id) {
+        Contrat contrat = retrieveById(id);
+        return contratMapper.convertToDto(contrat);
+    }
+
+    @Override
+    public ContratDto addContratDto(ContratDto contratDto) {
+        Contrat contrat = contratMapper.convertToEntity(contratDto);
+        validate(contrat);
+        Contrat saved = contratRepo.save(contrat);
+        return contratMapper.convertToDto(saved);
     }
 }

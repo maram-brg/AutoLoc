@@ -13,7 +13,7 @@ import lombok.*;
 public class Employe {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long idEmploye;
+    private Long idEmploye;
 
     @Column(nullable = false, length = 20)
     private String nom;

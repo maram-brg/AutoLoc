@@ -5,9 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.DTO.MaintenanceDto;
 import tn.esprit.autoloc.Entities.Maintenance;
 import tn.esprit.autoloc.Services.IMaintenance;
 
@@ -71,5 +73,16 @@ public class MaintenanceController {
     })
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable long id) {
         maintenanceService.deleteMaintenance(id);
+    }
+
+    @PostMapping("/addMaintenanceDto")
+    @Operation(summary = "Créer une maintenance à partir d'un DTO")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Maintenance créée"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    @ResponseStatus(HttpStatus.CREATED)
+    public MaintenanceDto addFromDto(@Valid @RequestBody MaintenanceDto maintenanceDto) {
+        return maintenanceService.addMaintenanceDto(maintenanceDto);
     }
 }

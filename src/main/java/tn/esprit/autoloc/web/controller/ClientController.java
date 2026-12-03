@@ -5,9 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.DTO.ClientDto;
 import tn.esprit.autoloc.Entities.Client;
 import tn.esprit.autoloc.Services.IClient;
 
@@ -71,5 +73,16 @@ public class ClientController {
     })
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable long id) {
         clientService.deleteClient(id);
+    }
+
+    @PostMapping("/addClDto")
+    @Operation(summary = "Créer un client à partir d'un DTO")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Client créé"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    @ResponseStatus(HttpStatus.CREATED)
+    public ClientDto addFromDto(@Valid @RequestBody ClientDto clientDto) {
+        return clientService.addClientDto(clientDto);
     }
 }

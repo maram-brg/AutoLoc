@@ -5,12 +5,15 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.DTO.ReservationDto;
 import tn.esprit.autoloc.Entities.Reservation;
 import tn.esprit.autoloc.Services.IReservation;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -71,5 +74,23 @@ public class ReservationController {
     })
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable long id) {
         reservationService.deleteReservation(id);
+    }
+
+    @PostMapping("/addReservationDto")
+    @Operation(summary = "Créer une réservation à partir d'un DTO")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Réservation créée"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationDto addFromDto(@Valid @RequestBody ReservationDto reservationDto) {
+        return reservationService.addReservationDto(reservationDto);
+    }
+
+    @GetMapping("/debut-apres")
+    @Operation(summary = "Rechercher les réservations dont la date de début est postérieure à une date donnée (Scénario 14)")
+    @ApiResponse(responseCode = "200", description = "Liste des réservations correspondantes")
+    public List<Reservation> findByDateDebutAfter(@Parameter(description = "Date au format yyyy-MM-dd") @RequestParam LocalDate date) {
+        return reservationService.findByDateDebutAfter(date);
     }
 }

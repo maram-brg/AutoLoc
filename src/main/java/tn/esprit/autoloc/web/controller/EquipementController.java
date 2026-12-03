@@ -5,9 +5,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.DTO.EquipementDto;
 import tn.esprit.autoloc.Entities.Equipement;
 import tn.esprit.autoloc.Services.IEquipement;
 
@@ -58,7 +60,7 @@ public class EquipementController {
     })
     public Equipement update(@Parameter(description = "Identifiant") @PathVariable long id,
                              @RequestBody Equipement equipement) {
-        equipement.setId((int) id);
+        equipement.setId((Long) id);
         return equipementService.updateEquipement(equipement);
     }
 
@@ -71,5 +73,16 @@ public class EquipementController {
     })
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable long id) {
         equipementService.deleteEquipement(id);
+    }
+
+    @PostMapping("/addEquipementDto")
+    @Operation(summary = "Créer un équipement à partir d'un DTO")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Équipement créé"),
+            @ApiResponse(responseCode = "400", description = "Données invalides")
+    })
+    @ResponseStatus(HttpStatus.CREATED)
+    public EquipementDto addFromDto(@Valid @RequestBody EquipementDto equipementDto) {
+        return equipementService.addEquipementDto(equipementDto);
     }
 }
