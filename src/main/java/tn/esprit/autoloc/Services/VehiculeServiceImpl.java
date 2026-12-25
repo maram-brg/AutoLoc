@@ -105,4 +105,16 @@ public class VehiculeServiceImpl implements IVehicule {
     public List<Vehicule> findDisponiblesOrderByTarifAsc() {
         return vehiculeRepo.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE);
     }
+
+    @Override
+    public List<Vehicule> getVehiculesByAgence(Long idAgence) {
+        return vehiculeRepo.getVehiculesByAgence(idAgence);
+    }
+
+    @Override
+    public List<Object[]> countVehiculesByAgence() {
+        return vehiculeRepo.countVehiculesByAgence();
+    }
+
+
 }

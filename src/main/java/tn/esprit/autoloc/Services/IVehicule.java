@@ -20,4 +20,8 @@ public interface IVehicule {
     List<Vehicule> findDisponiblesByMarque(String marque);
     List<Vehicule> findDisponiblesOrderByTarifAsc();
 
+    List<Vehicule> getVehiculesByAgence(Long idAgence);
+
+    List<Object[]> countVehiculesByAgence();
+
 }

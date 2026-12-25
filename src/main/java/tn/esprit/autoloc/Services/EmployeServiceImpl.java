@@ -1,6 +1,9 @@
 package tn.esprit.autoloc.Services;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.DTO.EmployeDto;
 import tn.esprit.autoloc.Entities.Employe;
@@ -10,7 +13,9 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
+@Transactional
 public class EmployeServiceImpl implements IEmploye {
 
     private final IEmployeRepo employeRepo;
@@ -64,5 +69,10 @@ public class EmployeServiceImpl implements IEmploye {
         Employe employe = employeMapper.convertToEntity(employeDto);
         Employe saved = employeRepo.save(employe);
         return employeMapper.convertToDto(saved);
+    }
+
+    @Scheduled(fixedDelay = 5000)
+    public void fixedDelayMethod() {
+        log.info("Fixed Delay Method");
     }
 }

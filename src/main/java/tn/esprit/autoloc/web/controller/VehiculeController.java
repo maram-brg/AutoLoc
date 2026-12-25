@@ -121,4 +121,16 @@ public class VehiculeController {
     public List<Vehicule> findDisponiblesOrderByTarifAsc() {
         return vehiculeService.findDisponiblesOrderByTarifAsc();
     }
+
+    @GetMapping("/agence/{idAgence}")
+    @Operation(summary= "Afficher les véhicules d'une agence donnée")
+    @ApiResponse(responseCode = "200", description ="Liste des vehicules de l'agence")
+    public List<Vehicule> getVehiculesByAgence(@PathVariable Long idAgence) { return  vehiculeService.getVehiculesByAgence(idAgence); }
+
+    @GetMapping("/count-by-agence")
+    @Operation(summary = "Compter le nombre de véhicules par agence")
+    @ApiResponse(responseCode = "200", description="Nombre de véhicules par agence")
+    public List<Object[]> countVehiculesByAgence() { return   vehiculeService.countVehiculesByAgence(); }
+
 }
+
